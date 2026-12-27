@@ -1,13 +1,17 @@
 {
-    "manifest_version": 3,
-    "name": "Video OCR",
-    "version": "1.0",
-    "description": "Detect and allow user to copy text from videos",
-    "permissions": [
-        "activeTab",
-        "scripting"
-    ],
-    "action": {
-        "default_popup": "popup.html"
-    }
+  "manifest_version": 3,
+  "name": "Video/Image OCR",
+  "version": "1.0",
+  "description": "Detect and allow user to copy text from videos",
+  "permissions": [
+    "activeTab",
+    "scripting"
+  ],
+  "host_permissions": [
+    "<all_urls>"
+  ],
+  "action": {
+    "default_title" : "Video/Image OCR",
+    "default_popup": "popup.html"
+  }
 }

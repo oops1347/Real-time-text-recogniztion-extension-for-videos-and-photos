@@ -4,6 +4,9 @@ from PIL import Image
 
 app = FastAPI()
 
-@app("/ocr")
-async def GetResults(file: UploadFile = File(...)):
+@app("/ocrphoto")
+def GetResults(file: UploadFile = File(...)):
   image = Image.open(file.file).convert("RGB")
+  pipeline = PaddleOCRVL(pipeline_version="v1.6")
+  result = pipeline.predict(image)[0]
+  return result.json

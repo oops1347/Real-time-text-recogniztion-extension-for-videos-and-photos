@@ -7,7 +7,7 @@
         width: 250px;
         padding: 15px;
       }
-      button {
+      .mainbutton {
         width: 100%;
         padding: 10px;
         cursor: pointer;
@@ -18,16 +18,23 @@
     </title>
   </head>
   <body>
-    <h2>
+    <h4>
       Text Detection
-    </h2>
-    <button style="margin-bottom: 20px;" id="start">
+    </h4>
+    <button class="mainbutton" style="margin-bottom: 20px;" id="start">
       Start Detecting
     </button>
     <br>
-    <button id="end">
+    <button class="mainbutton" id="end">
       Stop Detecting
     </button>
+    <p>
+      <b>Frame Rate for Video Text Detection</b>
+      <br>
+      Higher value means more frames captured per second. Please enter value between 1 and 12 <input style="display: block;" type="number" min="1" max="12" placeholder="Enter">
+      <button id="submit_input">submit</button>
+    </p>
+    <!--I suck at css sorry for the ugly ahh UI-->
     <script src="popup.js"></script>
   </body>
 </html>

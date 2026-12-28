@@ -22,3 +22,7 @@ async function GetImageResult(blob_image){
 async function PaintText(result){
 
 }
+
+chrome.runtime.onMessage.addListener((obj, sender, response) => {
+  
+});

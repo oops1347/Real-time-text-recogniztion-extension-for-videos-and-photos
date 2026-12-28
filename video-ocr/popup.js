@@ -18,5 +18,11 @@ start_button.addEventListener("click", async ()=>{
     chrome.tabs.sendMessage(active_tab, "start_detection");
   }
 });
-end_button.addEventListener("click", ()=>{});
+end_button.addEventListener("click", async ()=>{
+  if(currently_detecting = true){
+    currently_detecting = false;
+    const active_tab = await getTabId();
+    chrome.tabs.sendMessage(active_tab, "stop_detection");
+  }
+});
 submit_button.addEventListener("click", ()=>{});

@@ -10,3 +10,7 @@ def GetResults(file: UploadFile = File(...)):
   pipeline = PaddleOCRVL(pipeline_version="v1.6")
   result = pipeline.predict(image)[0]
   return result.json
+
+@app("/ocrvideo")
+def GetResultsVideo(file: UploadFile = File(...)):
+  

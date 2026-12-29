@@ -29,10 +29,65 @@
       Stop Detecting
     </button>
     <p>
-      <b>Frame Rate for Video Text Detection</b>
+      <b>Pause video to copy text. 
+        <br>
+        Select which language to detect
+      </b>
+      <select id="language">
+        <option value="ch">Simplified Chinese</option>
+        <option value="chinese_cht">Traditional Chinese</option>
+        <option value="en">English</option>
+        <option value="japan">Japanese</option>
+        <option value="af">Afrikaans</option>
+        <option value="sq">Albanian</option>
+        <option value="az">Azerbaijani</option>
+        <option value="eu">Basque</option>
+        <option value="bs">Bosnian</option>
+        <option value="ca">Catalan</option>
+        <option value="hr">Croatian</option>
+        <option value="cs">Czech</option>
+        <option value="da">Danish</option>
+        <option value="nl">Dutch</option>
+        <option value="et">Estonian</option>
+        <option value="fi">Finnish</option>
+        <option value="fr">French</option>
+        <option value="gl">Galician</option>
+        <option value="de">German</option>
+        <option value="hu">Hungarian</option>
+        <option value="is">Icelandic</option>
+        <option value="id">Indonesian</option>
+        <option value="ga">Irish</option>
+        <option value="it">Italian</option>
+        <option value="ku">Kurdish</option>
+        <option value="la">Latin</option>
+        <option value="lv">Latvian</option>
+        <option value="lt">Lithuanian</option>
+        <option value="lb">Luxembourgish</option>
+        <option value="ms">Malay</option>
+        <option value="mt">Maltese</option>
+        <option value="mi">Maori</option>
+        <option value="no">Norwegian</option>
+        <option value="oc">Occitan</option>
+        <option value="pl">Polish</option>
+        <option value="pt">Portuguese</option>
+        <option value="qu">Quechua</option>
+        <option value="ro">Romanian</option>
+        <option value="rm">Romansh</option>
+        <option value="rs_latin">Serbian (Latin)</option>
+        <option value="sk">Slovak</option>
+        <option value="sl">Slovenian</option>
+        <option value="es">Spanish</option>
+        <option value="sw">Swahili</option>
+        <option value="sv">Swedish</option>
+        <option value="tl">Tagalog</option>
+        <option value="tr">Turkish</option>
+        <option value="uz">Uzbek</option>
+        <option value="vi">Vietnamese</option>
+        <option value="cy">Welsh</option>
+      </select>
+      <Button id="submit">submit</Button>
       <br>
-      Higher value means more frames captured per second. Please enter value between 1 and 12 <input style="display: block;" type="number" min="1" max="12" placeholder="Enter">
-      <button id="submit_input">submit</button>
+      Language selected is applied to all tabs.
     </p>
     <!--I suck at css sorry for the ugly ahh UI-->
     <script src="popup.js"></script>

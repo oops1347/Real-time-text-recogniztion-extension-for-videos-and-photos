@@ -5,7 +5,9 @@ Support around 50 languages.
 ## Need Nvidia GPU to run PaddleOCR model
 # Installation
 1. Download and extract VideoOCR-Release.zip.
-From the release link on the right side or from my google drive.
+From the newest
+https://github.com/oops1347/Real-time-text-recogniztion-extension-for-videos-and-photos/releases 
+or from my google drive.
 https://drive.google.com/file/d/1eqt8fAh4EhR-yG_BQmkz27m-yNBWN6qx/view?usp=sharing 
 3. Open the Backend folder.
 4. Double-click VideoOCR.exe.

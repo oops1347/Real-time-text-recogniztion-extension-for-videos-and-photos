@@ -1,5 +1,5 @@
 from paddleocr import PaddleOCR
-from fastapi import FastAPI, UploadFile, File, Body
+from fastapi import FastAPI, UploadFile, File, Body, HTTPException
 from PIL import Image
 import cv2
 import numpy as np
@@ -25,11 +25,13 @@ def GetLanguage(new_language: str = Body(...)):
 
 @app.post("/ocr")
 def GetResults(file: UploadFile = File(...)):
-    RGB_image = Image.open(file.file).convert("RGB")
     data = file.file.read()
     image = cv2.imdecode(np.frombuffer(data, dtype=np.uint8), cv2.IMREAD_COLOR)
+    if image is None:
+        raise HTTPException(400, "Invalid image")
+    height, width = image.shape[:2]
     result = ocr.predict(image)[0]
     res = result.json["res"]
-    return {"width": RGB_image.width, "height":RGB_image.height, 
+    return {"width": width, "height":height, 
             "texts": res["rec_texts"],"boxes": res["rec_boxes"],
             "scores": res["rec_scores"]}

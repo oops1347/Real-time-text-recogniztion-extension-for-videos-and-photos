@@ -13,14 +13,14 @@ async function getTabId() {
 }
 
 start_button.addEventListener("click", async ()=>{
-  if(currently_detecting = false){
+  if(currently_detecting == false){
     currently_detecting = true;
     const active_tab = await getTabId();
     chrome.tabs.sendMessage(active_tab, "start_detection");
   }
 });
 end_button.addEventListener("click", async ()=>{
-  if(currently_detecting = true){
+  if(currently_detecting == true){
     currently_detecting = false;
     const active_tab = await getTabId();
     chrome.tabs.sendMessage(active_tab, "stop_detection");

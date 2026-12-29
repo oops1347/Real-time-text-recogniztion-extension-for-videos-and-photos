@@ -5,9 +5,8 @@ Support around 50 languages.
 ## Need Nvidia GPU to run PaddleOCR model
 # Installation
 1. Download and extract VideoOCR-Release.zip.
+From the release link on the right side or from my google drive.
 https://drive.google.com/file/d/1eqt8fAh4EhR-yG_BQmkz27m-yNBWN6qx/view?usp=sharing 
-(Since it's a little over 2gb I cant put it in the release file.
-Maybe I will figure something out later. Please download from my Google drive for now.)
 3. Open the Backend folder.
 4. Double-click VideoOCR.exe.
 5. Wait until the terminal displays:

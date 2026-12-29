@@ -2,7 +2,7 @@
 Support text copying in videos and photos on most websites.
 Ready to copy texts are transparent overlays of their originals.
 Support around 50 languages.
-
+## Need Nvidia GPU to run PaddleOCR model
 # Installation
 1. Download and extract VideoOCR-Release.zip.
 https://drive.google.com/file/d/1eqt8fAh4EhR-yG_BQmkz27m-yNBWN6qx/view?usp=sharing 

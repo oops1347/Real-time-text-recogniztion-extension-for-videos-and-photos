@@ -1,7 +1,7 @@
 
 let detecting = false;
+let controller = null;
 const overlays = new Map();
-const videoListeners = new Map();
 
 function RemoveOverlay(element) {
     if (overlays.has(element)) {
@@ -9,28 +9,49 @@ function RemoveOverlay(element) {
         overlays.delete(element);
     }
 }
-async function GetImage(){
+function GetImage(signal){
   if(detecting){
     const images = document.querySelectorAll("img");
     images.forEach(async (image)=>{
-      const response =  await fetch(image.currentSrc || image.src);
-      const blob = await response.blob();
-      GetImageResult(image, blob);
+      try{
+        const response =  await fetch(image.currentSrc || image.src, {signal:signal});
+        const blob = await response.blob();
+        await GetImageResult(image, blob, signal);
+      }catch (error) {
+        if (error.name !== "AbortError") {
+          console.error(error);
+        }
+      }
     });
   }
 }
 
-async function GetImageResult(image, blob_image){
+async function GetImageResult(image, blob_image, signal){
   const transfer_image = new FormData();
   transfer_image.append("file", blob_image, "image.png")
-  const result = await fetch("http://localhost:8000/ocr", {
-    method:"POST",
-    body : transfer_image
-  });
-  const data = await result.json();
-  const remove_img_overlay = await PaintText(image, data);
+  try{
+    const result = await fetch("http://localhost:8000/ocr", {
+      method:"POST",
+      body : transfer_image,
+      signal
+    });
+    if (!result.ok) {
+      throw new Error(`OCR error ${result.status}`);
+    }
+    const data = await result.json();
+    if(signal.aborted){
+      return;
+    }
+    RemoveOverlay(image); 
+    const remove_img_overlay = PaintText(image, data);
+    overlays.set(image, remove_img_overlay);
+  } catch (error) {
+    if (error.name !== "AbortError") {
+      console.error(error);
+    }
+  }
 }
-async function PaintText(element, result){
+function PaintText(element, result){
   console.log(result);
   const overlay = document.createElement("div");
   Object.assign(overlay.style, {
@@ -95,52 +116,76 @@ async function PaintText(element, result){
   //Reposition overlay everytime user do anything? Yeah I know it's stupid.
 }
 
-async function GetVideo(){
+function GetVideo(signal){
   const videos = document.querySelectorAll("video");
   videos.forEach((video)=>{
     const OnPause = ()=>{
+      if(signal.aborted){
+        return;
+      }
       if(detecting){
         const canvas = document.createElement("canvas");
         canvas.width = video.videoWidth;
         canvas.height = video.videoHeight;
         const ctx = canvas.getContext("2d");
         ctx.drawImage(video, 0, 0);
-        canvas.toBlob((video, blob) => {
-          if (blob){
-            GetVideoResult(video, blob)
+        canvas.toBlob(blob => {
+          if (blob && !signal.aborted && video.paused) {
+            GetVideoResult(video, blob, signal);
           }
         });
       } 
     }
-    const onPlay = () => {
+    const OnPlay = () => {
       RemoveOverlay(video);
     };
-    video.addEventListener("pause", OnPause);
-    video.addEventListener("play", onPlay);
-    videoListeners.set(video, {OnPause, onPlay});
+    video.addEventListener("pause", OnPause, {signal:signal});
+    video.addEventListener("play", OnPlay, {signal:signal});
   });
 }
 
-async function GetVideoResult(video_element, blob_video){
-  if(video_element.paused){
-    const transfer_video = new FormData();
-    transfer_image.append("file", blob_video, "video.mp4")
+async function GetVideoResult(video_element, blob_video, signal){
+  if (!video_element.paused || signal.aborted){
+    return;
+  } 
+  const transfer_video = new FormData();
+  transfer_video.append("file", blob_video, "frame.png");
+  try{
     const result = await fetch("http://localhost:8000/ocr", {
       method:"POST",
-      body : transfer_video
+      body : transfer_video,
+      signal
     });
+    if (!result.ok){
+      throw new Error(`OCR error ${result.status}`);
+    } 
     const data = await result.json();
-    const remove_overlay = await PaintText(video_element, data);
-    video_element.addEventListener("play", remove_overlay, {once:true});
-  } 
+    if(signal.aborted || !video_element.paused){
+      return;
+    } 
+    RemoveOverlay(video_element);
+    const remove = PaintText(video_element, data);
+    overlays.set(video_element, remove);
+  }catch (error) {
+    if (error.name !== "AbortError") {
+      console.error(error);
+    }
+  }
 }
 
-chrome.runtime.onMessage.addListener(async (message, sender, response) => {
+chrome.runtime.onMessage.addListener((message, sender, response) => {
   if(message == "start_detection" && detecting == false){
     detecting=true;
-    await GetImage();
-    await GetVideo();
+    controller = new AbortController();
+    GetImage(controller.signal);
+    GetVideo(controller.signal);
   }else if(message == "stop_detection" && detecting == true){
-    
+    detecting = false;
+    controller.abort();
+    controller = null;
+    overlays.forEach(remove => {
+      remove();
+    });
+    overlays.clear();
   }
 });

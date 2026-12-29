@@ -221,3 +221,7 @@ __marimo__/
 
 # Streamlit
 .streamlit/secrets.toml
+
+# Packaged applications
+VideoOCR_Release/
+VideoOCR_Release.zip

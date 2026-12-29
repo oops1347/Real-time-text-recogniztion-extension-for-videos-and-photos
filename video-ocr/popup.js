@@ -2,8 +2,6 @@ const start_button = document.getElementById("start");
 const end_button = document.getElementById("end");
 const submit_button = document.getElementById("submit");
 
-let currently_detecting = false;
-
 async function getTabId() {
     const tabs = await chrome.tabs.query({
         active: true,
@@ -13,18 +11,12 @@ async function getTabId() {
 }
 
 start_button.addEventListener("click", async ()=>{
-  if(currently_detecting == false){
-    currently_detecting = true;
-    const active_tab = await getTabId();
-    chrome.tabs.sendMessage(active_tab, "start_detection");
-  }
+  const active_tab = await getTabId();
+  chrome.tabs.sendMessage(active_tab, "start_detection");
 });
 end_button.addEventListener("click", async ()=>{
-  if(currently_detecting == true){
-    currently_detecting = false;
-    const active_tab = await getTabId();
-    chrome.tabs.sendMessage(active_tab, "stop_detection");
-  }
+  const active_tab = await getTabId();
+  chrome.tabs.sendMessage(active_tab, "stop_detection");
 });
 submit_button.addEventListener("click", async ()=>{
   const current_language = document.getElementById("language");

@@ -34,7 +34,9 @@ chrome.runtime.onConnect.addListener(port => {
     } catch (error) {
       reply = {error: "OCR request failed. " + error.message};
     }
-    if (!signal.aborted) port.postMessage(reply);
+    if (!signal.aborted){
+      port.postMessage(reply);
+    } 
   }
   port.onMessage.addListener(receive);
 });

@@ -102,12 +102,12 @@ function PaintText(element, result){
         fontSize: `${height}px`,
         lineHeight: "1",
         whiteSpace: "pre",
-        color: "white",
+        color: "transparent",
         userSelect: "text",
         pointerEvents: "auto",
         cursor: "text",
         transformOrigin: "top left",
-        outline: "1px solid red"
+        outline: "none"
     });
     overlay.appendChild(textbox);
     const textWidth = textbox.getBoundingClientRect().width;
@@ -169,6 +169,9 @@ function GetVideo(signal){
     };
     video.addEventListener("pause", OnPause, {signal:signal});
     video.addEventListener("play", OnPlay, {signal:signal});
+    if (video.paused && video.readyState >= 2) {
+      OnPause();
+    }
   });
 }
 
@@ -201,7 +204,7 @@ chrome.runtime.onMessage.addListener((message, sender, response) => {
     detecting = false;
     controller.abort();
     controller = null;
-    overlays.forEach(remove => {
+    overlays.forEach((remove, element) => {
       remove();
     });
     overlays.clear();

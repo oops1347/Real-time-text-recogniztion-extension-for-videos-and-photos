@@ -1,3 +1,4 @@
+import paddle
 from paddleocr import PaddleOCR
 from fastapi import FastAPI, UploadFile, File, Body, HTTPException
 from PIL import Image

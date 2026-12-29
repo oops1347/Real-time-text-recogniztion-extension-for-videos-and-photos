@@ -5,16 +5,19 @@ Support around 50 languages.
 
 # Installation
 1. Download and extract VideoOCR-Release.zip.
-2. Open the Backend folder.
-3. Double-click VideoOCR.exe.
-4. Wait until the terminal displays:
+https://drive.google.com/file/d/1eqt8fAh4EhR-yG_BQmkz27m-yNBWN6qx/view?usp=sharing 
+(Since it's a little over 2gb I cant put it in the release file.
+Maybe I will figure something out later. Please download from my Google drive for now.)
+3. Open the Backend folder.
+4. Double-click VideoOCR.exe.
+5. Wait until the terminal displays:
 Application startup complete.
 Uvicorn running on http://127.0.0.1:8000
-5. Open Chrome and navigate to chrome://extensions/.
-6. Enable Developer mode in the upper-right corner.
-7. Click Load unpacked.
-8. Select the extracted Extension folder containing manifest.json.
-9. Pin the extension to the Chrome toolbar.
+6. Open Chrome and navigate to chrome://extensions/.
+7. Enable Developer mode in the upper-right corner.
+8. Click Load unpacked.
+9. Select the extracted Extension folder containing manifest.json.
+10. Pin the extension to the Chrome toolbar.
 
 # Usage
 1. Launch VideoOCR.exe.

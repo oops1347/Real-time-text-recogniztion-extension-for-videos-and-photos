@@ -8,8 +8,11 @@
     "scripting"
   ],
   "host_permissions": [
-    "<all_urls>"
+    "http://localhost/*"
   ],
+  "background": {
+    "service_worker": "background.js"
+  },
   "action": {
     "default_title" : "Video/Image OCR",
     "default_popup": "popup.html"

@@ -17,6 +17,8 @@ command = [
     "--name", "VideoOCR",
     "--onedir",
     "--clean",
+    "--distpath", r"C:\OCR\dist",
+    "--workpath", r"C:\OCR\build",
     "--collect-data", "paddlex",
     "--collect-data", "paddleocr",
     "--collect-binaries", "paddle",

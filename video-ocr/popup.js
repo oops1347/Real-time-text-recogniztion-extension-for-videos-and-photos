@@ -35,5 +35,5 @@ submit_button.addEventListener("click", async ()=>{
         "Content-Type": "text/plain"
     },
     body: choice
-  });
+  })
 });

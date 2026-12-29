@@ -3,20 +3,70 @@ let detecting = false;
 let controller = null;
 const overlays = new Map();
 
-function RemoveOverlay(element) {
+function RemoveOverlay(element){
     if (overlays.has(element)) {
         overlays.get(element)();
         overlays.delete(element);
     }
 }
+function requestOCR(blob, signal){
+  return new Promise((resolve, reject) => {
+    signal.throwIfAborted();
+    const reader = new FileReader();
+    const port = chrome.runtime.connect({name: "ocr"});
+    function finish(error, data){
+      signal.removeEventListener("abort", cancel);
+      reader.abort();
+      port.disconnect();
+      if (error){
+        reject(error);
+      } 
+      else{
+        resolve(data);
+      }
+    }
+    function cancel() {
+      finish(signal.reason);
+    }
+    signal.addEventListener("abort", cancel, {once: true});
+    port.onDisconnect.addListener(() => {
+      finish(new Error(chrome.runtime.lastError?.message || "OCR worker disconnected"));
+    });
+    port.onMessage.addListener(({error, data}) => {
+      finish(error ? new Error(error) : null, data);
+    });
+    reader.onerror = () => finish(reader.error);
+    reader.onload = () =>{
+      try {
+        port.postMessage(reader.result);
+      }catch(error) {
+        finish(error);
+      }
+    };
+    reader.readAsDataURL(blob);
+  });
+}
 function GetImage(signal){
   if(detecting){
     const images = document.querySelectorAll("img");
     images.forEach(async (image)=>{
+      const src = image.currentSrc || image.src;
+      if (!src){
+        return;
+      }
       try{
-        const response =  await fetch(image.currentSrc || image.src, {signal:signal});
+        const response =  await fetch(src, {signal:signal});
+        if (!response.ok){
+          throw new Error("Image HTTP " + response.status);
+        } 
         const blob = await response.blob();
-        await GetImageResult(image, blob, signal);
+        const data = await requestOCR(blob, signal);
+        if (signal.aborted || src !== (image.currentSrc || image.src)){
+          return;
+        }
+        RemoveOverlay(image); 
+        const remove_img_overlay = PaintText(image, data);
+        overlays.set(image, remove_img_overlay);
       }catch (error) {
         if (error.name !== "AbortError") {
           console.error(error);
@@ -25,34 +75,7 @@ function GetImage(signal){
     });
   }
 }
-
-async function GetImageResult(image, blob_image, signal){
-  const transfer_image = new FormData();
-  transfer_image.append("file", blob_image, "image.png")
-  try{
-    const result = await fetch("http://localhost:8000/ocr", {
-      method:"POST",
-      body : transfer_image,
-      signal
-    });
-    if (!result.ok) {
-      throw new Error(`OCR error ${result.status}`);
-    }
-    const data = await result.json();
-    if(signal.aborted){
-      return;
-    }
-    RemoveOverlay(image); 
-    const remove_img_overlay = PaintText(image, data);
-    overlays.set(image, remove_img_overlay);
-  } catch (error) {
-    if (error.name !== "AbortError") {
-      console.error(error);
-    }
-  }
-}
 function PaintText(element, result){
-  console.log(result);
   const overlay = document.createElement("div");
   Object.assign(overlay.style, {
     position: "fixed",
@@ -123,7 +146,10 @@ function GetVideo(signal){
       if(signal.aborted){
         return;
       }
-      if(detecting){
+      if (!detecting || !video.videoWidth || !video.videoHeight){
+        return;
+      } 
+      try {
         const canvas = document.createElement("canvas");
         canvas.width = video.videoWidth;
         canvas.height = video.videoHeight;
@@ -134,6 +160,8 @@ function GetVideo(signal){
             GetVideoResult(video, blob, signal);
           }
         });
+      }catch(error) {
+        console.error("Could not read video frame", error);
       } 
     }
     const OnPlay = () => {
@@ -148,18 +176,8 @@ async function GetVideoResult(video_element, blob_video, signal){
   if (!video_element.paused || signal.aborted){
     return;
   } 
-  const transfer_video = new FormData();
-  transfer_video.append("file", blob_video, "frame.png");
   try{
-    const result = await fetch("http://localhost:8000/ocr", {
-      method:"POST",
-      body : transfer_video,
-      signal
-    });
-    if (!result.ok){
-      throw new Error(`OCR error ${result.status}`);
-    } 
-    const data = await result.json();
+    const data = await requestOCR(blob_video, signal);
     if(signal.aborted || !video_element.paused){
       return;
     } 

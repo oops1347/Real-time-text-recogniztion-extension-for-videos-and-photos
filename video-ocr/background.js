@@ -30,9 +30,9 @@ chrome.runtime.onConnect.addListener(port => {
     port.onMessage.removeListener(receive);
     let reply;
     try {
-      reply = { data: await recognize(dataURL, signal) };
+      reply = {data: await recognize(dataURL, signal)};
     } catch (error) {
-      reply = { error: "Local OCR request failed. " + error.message };
+      reply = {error: "OCR request failed. " + error.message};
     }
     if (!signal.aborted) port.postMessage(reply);
   }

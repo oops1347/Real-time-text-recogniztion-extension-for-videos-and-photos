@@ -1,3 +1,19 @@
+import importlib.util
+import sys
+
+if (
+    sys.platform == "win32"
+    and "torch" not in sys.modules
+    and importlib.util.find_spec("modelscope") is not None
+):
+    # ModelScope probes PyTorch for distributed logging. Its cuDNN conflicts
+    # with Paddle's on Windows. Skip that optional probe during import.
+    sys.modules["torch"] = None
+    try:
+        import modelscope.utils.file_utils
+    finally:
+        del sys.modules["torch"]
+
 import paddle
 from paddleocr import PaddleOCR
 from fastapi import FastAPI, UploadFile, File, Body, HTTPException

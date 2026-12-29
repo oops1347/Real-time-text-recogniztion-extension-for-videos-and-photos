@@ -102,7 +102,7 @@ function PaintText(element, result){
         fontSize: `${height}px`,
         lineHeight: "1",
         whiteSpace: "pre",
-        color: "transparent",
+        color: "white",
         userSelect: "text",
         pointerEvents: "auto",
         cursor: "text",
